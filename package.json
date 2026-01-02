@@ -1,0 +1,63 @@
+{
+  "name": "@eldrin-project/eldrin-app-angular",
+  "version": "0.0.1",
+  "description": "Angular adapter for Eldrin apps providing single-spa lifecycle and database services",
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src"
+  },
+  "keywords": [
+    "eldrin",
+    "angular",
+    "single-spa",
+    "cloudflare",
+    "d1"
+  ],
+  "author": "Eldrin Team",
+  "license": "MIT",
+  "peerDependencies": {
+    "@angular/core": "^17.0.0 || ^18.0.0 || ^19.0.0",
+    "rxjs": "^7.0.0",
+    "single-spa-angular": "^9.0.0"
+  },
+  "dependencies": {
+    "@eldrin-project/eldrin-app-core": "^0.0.3"
+  },
+  "devDependencies": {
+    "@angular/core": "^19.0.0",
+    "@cloudflare/workers-types": "^4.20251216.0",
+    "@types/node": "^22.0.0",
+    "rxjs": "^7.8.0",
+    "single-spa-angular": "^9.2.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.8.0",
+    "zone.js": "^0.15.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
