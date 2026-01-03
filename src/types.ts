@@ -2,7 +2,6 @@
  * Types for @eldrin-project/app-angular
  */
 
-import type { Type } from '@angular/core';
 import type { MigrationFile, MigrationResult } from '@eldrin-project/eldrin-app-core';
 
 /**
@@ -38,10 +37,6 @@ export interface LifecycleProps {
 export interface CreateAppOptions {
   /** App name (must match single-spa registration) */
   name: string;
-  /** Root Angular component */
-  rootComponent: Type<unknown>;
-  /** NgModule or standalone component bootstrapping */
-  bootstrapModule?: Type<unknown>;
   /** Migration files to run on bootstrap */
   migrations?: MigrationFile[];
   /** Called when migrations complete successfully */
@@ -51,12 +46,17 @@ export interface CreateAppOptions {
 }
 
 /**
+ * Single-spa lifecycle function type
+ */
+export type LifecycleFn<T = LifecycleProps> = (props: T) => Promise<void>;
+
+/**
  * Single-spa lifecycle functions
  */
-export interface AppLifecycle {
-  bootstrap: (props: LifecycleProps) => Promise<void>;
-  mount: (props: LifecycleProps) => Promise<void>;
-  unmount: (props: LifecycleProps) => Promise<void>;
+export interface AppLifecycle<T = LifecycleProps> {
+  bootstrap: LifecycleFn<T> | LifecycleFn<T>[];
+  mount: LifecycleFn<T> | LifecycleFn<T>[];
+  unmount: LifecycleFn<T> | LifecycleFn<T>[];
 }
 
 /**

@@ -92,6 +92,7 @@ export { provideEldrin, getEldrinProviders } from './providers';
 export type {
   CreateAppOptions,
   LifecycleProps,
+  LifecycleFn,
   AppLifecycle,
   DatabaseContext,
   EldrinGlobal,

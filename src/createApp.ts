@@ -9,6 +9,7 @@ import type {
   AppLifecycle,
   AppState,
   LifecycleProps,
+  LifecycleFn,
 } from './types';
 
 /**
@@ -161,12 +162,28 @@ export function createApp(options: CreateAppOptions): AppLifecycle {
 }
 
 /**
+ * Helper to run a lifecycle function (handles both single functions and arrays)
+ */
+async function runLifecycleFn<T>(
+  fn: LifecycleFn<T> | LifecycleFn<T>[],
+  props: T
+): Promise<void> {
+  if (Array.isArray(fn)) {
+    for (const f of fn) {
+      await f(props);
+    }
+  } else {
+    await fn(props);
+  }
+}
+
+/**
  * Helper to combine Eldrin lifecycle with single-spa-angular lifecycle
  *
  * @example
  * ```ts
  * import { createApp, combineLifecycles } from '@eldrin-project/app-angular';
- * import { getSingleSpaExtraProviders } from 'single-spa-angular';
+ * import { singleSpaAngular, getSingleSpaExtraProviders } from 'single-spa-angular';
  * import { bootstrapApplication } from '@angular/platform-browser';
  * import { AppComponent } from './app/app.component';
  * import { appConfig } from './app/app.config';
@@ -174,7 +191,6 @@ export function createApp(options: CreateAppOptions): AppLifecycle {
  *
  * const eldrinLifecycle = createApp({
  *   name: 'my-app',
- *   rootComponent: AppComponent,
  *   migrations,
  * });
  *
@@ -194,24 +210,24 @@ export function createApp(options: CreateAppOptions): AppLifecycle {
  * );
  * ```
  */
-export function combineLifecycles(
-  eldrinLifecycle: AppLifecycle,
-  angularLifecycle: AppLifecycle
-): AppLifecycle {
+export function combineLifecycles<T = LifecycleProps>(
+  eldrinLifecycle: AppLifecycle<T>,
+  angularLifecycle: AppLifecycle<T>
+): AppLifecycle<T> {
   return {
-    async bootstrap(props: LifecycleProps): Promise<void> {
+    bootstrap: async (props: T) => {
       // Run Eldrin bootstrap first (migrations)
-      await eldrinLifecycle.bootstrap(props);
+      await runLifecycleFn(eldrinLifecycle.bootstrap, props);
       // Then Angular bootstrap
-      await angularLifecycle.bootstrap(props);
+      await runLifecycleFn(angularLifecycle.bootstrap, props);
     },
-    async mount(props: LifecycleProps): Promise<void> {
+    mount: async (props: T) => {
       // Angular handles mounting
-      await angularLifecycle.mount(props);
+      await runLifecycleFn(angularLifecycle.mount, props);
     },
-    async unmount(props: LifecycleProps): Promise<void> {
+    unmount: async (props: T) => {
       // Angular handles unmounting
-      await angularLifecycle.unmount(props);
+      await runLifecycleFn(angularLifecycle.unmount, props);
     },
   };
 }
